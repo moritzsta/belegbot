@@ -5,6 +5,7 @@ import { and, desc, eq, gte, ilike, lte, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { receipts, type ReceiptInsert } from "@/lib/db/schema/receipts";
 import { requireBelegbotUser } from "@/lib/auth-utils";
+import { monthEnd } from "@/lib/months";
 import { rowToReceipt } from "@/lib/receipts-mapper";
 import type { Area, Receipt, ReceiptFilters, User } from "@/lib/types";
 
@@ -104,13 +105,6 @@ export async function deleteReceipt(id: string): Promise<boolean> {
   const { user } = await requireBelegbotUser();
   await db.delete(receipts).where(and(eq(receipts.id, id), visibleTo(user)));
   return true;
-}
-
-/** Letzter Tag des Monats (month = "YYYY-MM") als ISO-Datum. */
-function monthEnd(month: string): string {
-  const [y, m] = month.split("-").map(Number) as [number, number];
-  const last = new Date(Date.UTC(y, m, 0)).getUTCDate();
-  return `${month}-${String(last).padStart(2, "0")}`;
 }
 
 /**

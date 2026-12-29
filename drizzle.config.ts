@@ -11,6 +11,7 @@ export default defineConfig({
     "./src/lib/db/schema/receipts.ts",
     "./src/lib/db/schema/user-config.ts",
     "./src/lib/db/schema/categories.ts",
+    "./src/lib/db/schema/recurring-payments.ts",
   ],
   out: "./src/lib/db/migrations",
   dialect: "postgresql",

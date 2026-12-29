@@ -4,6 +4,7 @@ import { asc, eq, sql } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { categories, type CategoryRow } from "@/lib/db/schema/categories";
 import { receipts } from "@/lib/db/schema/receipts";
+import { recurringPayments } from "@/lib/db/schema/recurring-payments";
 import type { Category } from "@/lib/types";
 
 // TK-0005: Datenzugriff fuer Kategorien. Validierung liegt hier, damit
@@ -115,6 +116,10 @@ export async function updateCategory(
 
   if (renameReceipts && current.name !== v.name) {
     await db.update(receipts).set({ category: v.name }).where(eq(receipts.category, current.name));
+    await db
+      .update(recurringPayments)
+      .set({ category: v.name })
+      .where(eq(recurringPayments.category, current.name));
   }
   return toCategory(row!);
 }
