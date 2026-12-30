@@ -45,6 +45,23 @@ export interface Category {
   position: number;
 }
 
+/** Wiederkehrende monatliche Zahlung (TK-0010). */
+export interface RecurringPayment {
+  id: string;
+  owner: User;
+  is_shared: boolean;
+  paid_by: User;
+  description: string;
+  amount: number;
+  category: string;
+  /** Erste Zahlung; ihr Tag ist der monatliche Faelligkeitstag. */
+  start_date: string;
+  /** null = unbegrenzte Laufzeit */
+  end_date: string | null;
+}
+
+export type RecurringPaymentInput = Omit<RecurringPayment, 'id' | 'owner'>;
+
 export interface ReceiptFilters {
   dateFrom: string;
   dateTo: string;

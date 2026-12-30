@@ -18,8 +18,9 @@ import Statistics from "./Statistics";
 import ReceiptModal from "./ReceiptModal";
 import ScanButton from "./ScanButton";
 import CategoriesPage from "./CategoriesPage";
+import RecurringPage from "./RecurringPage";
 
-type Page = "dashboard" | "list" | "month" | "stats" | "categories";
+type Page = "dashboard" | "list" | "month" | "recurring" | "stats" | "categories";
 
 /** Scan-Ergebnis -> Vorbelegung fuer den Beleg-Dialog (Felder heissen gleich). */
 const toPrefill = (r: ScanResult): Partial<Receipt> => ({ ...r.extraction, file_path: r.file_path });
@@ -78,6 +79,7 @@ export default function AppShell({ currentUser, isAdmin }: { currentUser: User; 
         )}
         {page === "list" && <ReceiptList key={pageKey} currentUser={currentUser} area={area} />}
         {page === "month" && <MonthlyOverview key={pageKey} area={area} />}
+        {page === "recurring" && <RecurringPage key={pageKey} currentUser={currentUser} area={area} />}
         {page === "stats" && <Statistics key={pageKey} currentUser={currentUser} area={area} />}
         {page === "categories" && <CategoriesPage key={pageKey} />}
 
