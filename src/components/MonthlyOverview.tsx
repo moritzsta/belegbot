@@ -7,29 +7,14 @@ import ReceiptModal from './ReceiptModal';
 import ReceiptRow from './ReceiptRow';
 import type { Area, Receipt as ReceiptType } from '@/lib/types';
 import { formatEuro } from '@/lib/categories';
+import { currentMonth, monthLabel, shiftMonth } from '@/lib/months';
+import { isDueInMonth, sumAmounts } from '@/lib/recurring';
+import { useRecurringPayments } from '@/hooks/useRecurringPayments';
 import CategorySelect from './CategorySelect';
+import PlannedPayments from './PlannedPayments';
 
 interface Props {
   area: Area;
-}
-
-/** Aktueller Kalendermonat als "YYYY-MM" (lokale Zeit, wie das Belegdatum). */
-export function currentMonth(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-}
-
-/** Monat verschieben: shiftMonth("2026-01", -1) === "2025-12". */
-export function shiftMonth(month: string, delta: number): string {
-  const [year, m] = month.split('-').map(Number) as [number, number];
-  const d = new Date(year, m - 1 + delta, 1);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
-
-/** "2026-09" → "September 2026" */
-function monthLabel(month: string): string {
-  const [year, m] = month.split('-').map(Number) as [number, number];
-  return new Date(year, m - 1, 1).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' });
 }
 
 export default function MonthlyOverview({ area }: Props) {
@@ -40,6 +25,12 @@ export default function MonthlyOverview({ area }: Props) {
 
   const { receipts, total, loading, error, refetch, updateReceipt, deleteReceipt } =
     useMonthReceipts(area, month, category, paidBy);
+
+  // TK-0010: getrennt geladen — ein Fehler hier darf die Belege nicht blockieren.
+  const recurring = useRecurringPayments(area);
+  const planned = recurring.payments.filter(p =>
+    isDueInMonth(p, month) && (!category || p.category === category) && (!paidBy || p.paid_by === paidBy));
+  const plannedTotal = sumAmounts(planned);
 
   const isShared = area === 'shared';
   const accentColor = isShared ? 'var(--teal)' : 'var(--accent)';
@@ -65,6 +56,12 @@ export default function MonthlyOverview({ area }: Props) {
               {' '}· {receipts.length} {receipts.length === 1 ? 'Beleg' : 'Belege'}
             </p>
           )}
+          {!loading && planned.length > 0 && (
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: 2 }}>
+              Inkl. geplanter Zahlungen:{' '}
+              <span className="amount" style={{ fontWeight: 700 }}>{formatEuro(total + plannedTotal)}</span>
+            </p>
+          )}
         </div>
 
         {/* Monatsnavigation */}
@@ -81,7 +78,6 @@ export default function MonthlyOverview({ area }: Props) {
           <input
             type="month"
             value={month}
-            max={currentMonth()}
             onChange={e => { if (e.target.value) setMonth(e.target.value); }}
             className="month-input input-sm"
             aria-label="Monat waehlen"
@@ -91,7 +87,6 @@ export default function MonthlyOverview({ area }: Props) {
             className="btn btn-ghost btn-sm"
             title="Naechster Monat"
             aria-label="Naechster Monat"
-            disabled={isCurrentMonth}
             style={{ padding: '5px 8px', flex: '0 0 auto' }}
           >
             <ChevronRight size={15} />
@@ -101,7 +96,7 @@ export default function MonthlyOverview({ area }: Props) {
               Heute
             </button>
           )}
-          <button onClick={refetch} className="btn btn-ghost btn-sm" aria-label="Aktualisieren" disabled={loading} style={{ padding: '5px 8px', flex: '0 0 auto' }}>
+          <button onClick={() => { refetch(); recurring.refetch(); }} className="btn btn-ghost btn-sm" aria-label="Aktualisieren" disabled={loading} style={{ padding: '5px 8px', flex: '0 0 auto' }}>
             <RefreshCw size={14} style={{ animation: loading ? 'spin 0.6s linear infinite' : 'none' }} />
           </button>
         </div>
@@ -142,6 +137,11 @@ export default function MonthlyOverview({ area }: Props) {
           Fehler: {error}
         </div>
       )}
+
+      {recurring.error && (
+        <p role="alert" style={{ color: 'var(--red)', fontSize: '0.875rem', marginBottom: 16 }}>{recurring.error}</p>
+      )}
+      <PlannedPayments payments={planned} month={month} isShared={isShared} />
 
       {loading ? (
         <div className="loading-center"><span className="loading-spinner" /> Belege werden geladen…</div>

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { TrendingUp, Receipt, Calendar, Tag, Plus } from 'lucide-react';
 import { useDashboardStats } from '@/hooks/useReceipts';
 import ReceiptModal from './ReceiptModal';
+import { DashboardExpiringHint } from './ExpiringHint';
 import type { Receipt as ReceiptType, User, Area } from '@/lib/types';
 import { formatEuro, formatDate } from '@/lib/categories';
 import { useCategories } from '@/hooks/useCategories';
@@ -41,6 +42,8 @@ export default function Dashboard({ currentUser, area, onNavigateToList, onCreat
           </button>
         </div>
       </div>
+
+      <DashboardExpiringHint key={area} area={area} />
 
       {/* Stats row */}
       <div className="stat-grid">

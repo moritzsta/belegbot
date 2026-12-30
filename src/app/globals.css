@@ -751,6 +751,10 @@ select option { background: var(--bg-card); }
     border-radius: 0;
     border: none;
   }
+  /* TK-0010: bis zu 7 Tabs muessen ab 320px nebeneinander passen */
+  .app-nav { padding-left: 2px; padding-right: 2px; gap: 0; }
+  .app-nav-item { min-width: 0; }
+  .app-nav-label { font-size: 0.56rem; }
   .modal-header { padding-top: calc(14px + env(safe-area-inset-top)); }
   .modal-content > .modal-actions { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
